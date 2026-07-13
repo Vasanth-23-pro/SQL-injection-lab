@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Register - SQL Injection Vulnerability Lab{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 2rem auto;">
+    <div class="card">
+        <h2 style="font-size: 1.8rem; margin-bottom: 1rem; color: var(--neon-cyan); border-bottom: 1px solid rgba(0,240,255,0.1); padding-bottom: 0.5rem; text-align: center;">
+            📝 Account Registration
+        </h2>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; text-align: center; margin-bottom: 1.5rem;">
+            Create a custom account to seed your own data values, then attempt to leak or extract them via SQL Injection techniques.
+        </p>
+
+        <form action="{{ url_for('register') }}" method="POST">
+            <div class="form-group">
+                <label for="reg_username" class="form-label">Username</label>
+                <input type="text" name="username" id="reg_username" class="form-input" required autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label for="reg_password" class="form-label">Password</label>
+                <input type="password" name="password" id="reg_password" class="form-input" required autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label for="reg_role" class="form-label">Desired Security Role</label>
+                <select name="role" id="reg_role" class="form-input" style="background-color: var(--bg-dark-primary); cursor: pointer;">
+                    <option value="guest" selected>Guest Analyst (guest)</option>
+                    <option value="developer">Web Developer (developer)</option>
+                    <option value="analyst">Security Engineer (analyst)</option>
+                </select>
+                <small style="color: var(--text-muted); font-size: 0.75rem; margin-top: 0.25rem; display: block;">
+                    Note: Creating an admin role is blocked in registration for security simulation (but you can bypass this limitation via SQL injection!).
+                </small>
+            </div>
+
+            <div class="form-group">
+                <label for="reg_secret" class="form-label">User Secret (Private Note)</label>
+                <input type="text" name="secret" id="reg_secret" class="form-input" required autocomplete="off">
+            </div>
+
+            <button type="submit" class="btn btn-cyan" style="margin-top: 1rem;">Create Account</button>
+        </form>
+
+        <div style="margin-top: 1.5rem; text-align: center; font-size: 0.85rem;">
+            <span style="color: var(--text-secondary);">Already have an account?</span> 
+            <a href="{{ url_for('login') }}">Login here</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

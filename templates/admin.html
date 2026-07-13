@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Administrator Dashboard - SQL Injection Vulnerability Lab{% endblock %}
+
+{% block content %}
+<div class="explain-section" style="margin-bottom: 2rem;">
+    <h1 style="font-size: 2.2rem; margin-bottom: 0.5rem; color: var(--neon-cyan); text-shadow: 0 0 10px rgba(0, 240, 255, 0.2);">
+        👑 Administrator Dashboard
+    </h1>
+    <div style="background: rgba(57, 255, 20, 0.05); border: 1px solid rgba(57, 255, 20, 0.2); padding: 1rem; border-radius: 6px; margin-bottom: 1.5rem;">
+        <span style="font-size: 1.1rem; color: var(--neon-green); font-weight: bold; display: block; margin-bottom: 0.25rem;">
+            🏆 Achievement Unlocked: Administrative Authentication Bypassed!
+        </span>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">
+            Whether you logged in with the official credentials or bypassed the security filter using <code style="color: var(--neon-cyan);">admin' OR '1'='1</code>, you have gained root privileges to read and edit the back-end system.
+        </p>
+    </div>
+</div>
+
+<div class="grid-2">
+    <!-- Stat Indicators -->
+    <div class="card" style="padding: 1.5rem;">
+        <h3 style="color: var(--text-primary); font-size: 1.1rem; margin-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.5rem;">
+            📊 System Analytics
+        </h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div style="background: rgba(8,13,22,0.6); padding: 1rem; border-radius: 6px; text-align: center;">
+                <span style="display: block; font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Total Users</span>
+                <span style="font-size: 2rem; font-weight: bold; color: var(--neon-cyan);">{{ users | length }}</span>
+            </div>
+            <div style="background: rgba(8,13,22,0.6); padding: 1rem; border-radius: 6px; text-align: center;">
+                <span style="display: block; font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">System Logs</span>
+                <span style="font-size: 2rem; font-weight: bold; color: var(--neon-cyan);">{{ logs | length }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Flag details -->
+    <div class="card" style="padding: 1.5rem;">
+        <h3 style="color: var(--text-primary); font-size: 1.1rem; margin-bottom: 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 0.5rem;">
+            🏁 Root Capture-The-Flag (CTF) Value
+        </h3>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+            Here is the core flag representing admin status validation:
+        </p>
+        <div style="background: rgba(8,13,22,0.8); border: 1px solid var(--border-cyan); border-radius: 6px; padding: 0.75rem; text-align: center;">
+            <code style="font-family: var(--font-mono); color: var(--neon-cyan); font-size: 1.25rem; font-weight: bold;">
+                FLAG{sql_injection_master_bypass_983}
+            </code>
+        </div>
+    </div>
+</div>
+
+<!-- Database User Dump Table -->
+<div class="card">
+    <h2 style="font-size: 1.3rem; margin-bottom: 0.5rem; color: var(--neon-cyan);">👥 Database Users Table (Raw Credentials)</h2>
+    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+        Direct query output from <code style="color: var(--text-secondary);">SELECT id, username, password, role, secret FROM users;</code>
+    </p>
+
+    <div class="table-container">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>AVATAR</th>
+                    <th>USERNAME</th>
+                    <th>PASSWORD (PLAINTEXT)</th>
+                    <th>ROLE</th>
+                    <th>SECRET / FLAG VALUE</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                    <tr>
+                        <td style="font-family: var(--font-mono);">{{ user['id'] }}</td>
+                        <td>
+                            <img src="{{ user['avatar_url'] if user['avatar_url'] else 'https://api.dicebear.com/7.x/bottts/svg?seed=' + user['username'] }}" alt="Avatar" style="width:30px; height:30px; border-radius:50%;">
+                        </td>
+                        <td><strong style="color: var(--text-primary);">{{ user['username'] }}</strong></td>
+                        <td><code style="color: var(--neon-red); font-family: var(--font-mono); font-size: 0.85rem;">{{ user['password'] }}</code></td>
+                        <td><span class="badge" style="background: rgba(255,255,255,0.05); color: var(--neon-cyan);">{{ user['role'] | upper }}</span></td>
+                        <td style="font-family: var(--font-mono); color: var(--text-secondary); font-size: 0.85rem;">{{ user['secret'] }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- System Event Logs Dump -->
+<div class="card">
+    <h2 style="font-size: 1.3rem; margin-bottom: 0.5rem; color: var(--text-primary);">📋 Active Audit Logs</h2>
+    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+        Direct output of database security log auditing table.
+    </p>
+
+    <div class="table-container">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>TIMESTAMP</th>
+                    <th>EVENT DESCRIPTION</th>
+                    <th>SEVERITY</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                    <tr>
+                        <td style="font-family: var(--font-mono);">#{{ log['id'] }}</td>
+                        <td style="color: var(--text-muted); font-size: 0.8rem;">{{ log['timestamp'] }}</td>
+                        <td>{{ log['event'] }}</td>
+                        <td>
+                            <span class="badge {% if log['severity'] == 'WARNING' or log['severity'] == 'ERROR' %}badge-vuln{% else %}badge-secure{% endif %}" style="padding: 0.2rem 0.5rem;">
+                                {{ log['severity'] }}
+                            </span>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

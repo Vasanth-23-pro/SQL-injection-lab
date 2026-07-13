@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Authentication Lab - SQL Injection Vulnerability Lab{% endblock %}
+
+{% block content %}
+<div class="explain-section" style="text-align: center; margin-bottom: 2rem;">
+    <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem; text-shadow: 0 0 10px rgba(0, 240, 255, 0.2);">🔒 Authentication Portal</h1>
+    <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto;">
+        Test both implementation vectors side-by-side. Try bypass credentials or trigger SQL syntax errors in vulnerable mode, then check how secure mode behaves.
+    </p>
+</div>
+
+<!-- Tabs to Toggle Vulnerable vs Secure Mode -->
+<div class="mode-toggle-container">
+    <div class="mode-tabs">
+        <button type="button" class="mode-tab vulnerable active" id="tabVulnerable">
+            <span>🚨</span> Vulnerable Implementation
+        </button>
+        <button type="button" class="mode-tab secure" id="tabSecure">
+            <span>🛡️</span> Secure Implementation
+        </button>
+    </div>
+</div>
+
+<div style="max-width: 650px; margin: 0 auto 2rem auto;">
+    <!-- Login form card -->
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h2 style="font-size: 1.5rem;">System Authentication</h2>
+            <span id="modeBadge" class="badge badge-vuln">Vulnerable Mode</span>
+        </div>
+
+        <!-- Single unified form which adjusts context based on JavaScript selections -->
+        <form action="{{ url_for('login') }}" method="POST" id="loginForm">
+            <!-- Hidden input to pass active mode to the Flask backend -->
+            <input type="hidden" name="login_mode" id="loginModeInput" value="{{ mode or 'vulnerable' }}">
+
+            <div class="form-group">
+                <label for="username" class="form-label">Username</label>
+                <input type="text" name="username" id="username" class="form-input" required autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" name="password" id="password" class="form-input" required autocomplete="off">
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn btn-vulnerable">Execute Vulnerable Login Query</button>
+        </form>
+
+        <!-- Live SQL query preview construction -->
+        <div class="sql-preview-box">
+            <div class="sql-title">
+                <span>🖥️ Active Backend SQL Execution</span>
+                <span style="color: var(--neon-cyan); font-family: var(--font-mono); font-size: 0.75rem;">SQLite3</span>
+            </div>
+            <div class="sql-query-display" id="sqlQueryDisplay">
+                SELECT * FROM users WHERE username = '' AND password = '';
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
